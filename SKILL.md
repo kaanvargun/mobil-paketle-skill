@@ -5,13 +5,16 @@ description: Bir web uygulamasını Android (telefon/tablet) ve iOS (iPhone/iPad
 
 # Web → Android / iOS (Capacitor) kalıcı kurallar
 
-Hedef: kullanıcı telefonu açtığında **hiçbir** "web sayfası gibi" iz görmesin. Aşağıdaki her madde ilk sürümde yapılır, sonradan şikâyetle değil.
+Hedef: kullanıcı telefonu açtığında **hiçbir** "web sayfası gibi" iz görmesin. Aşağıdaki her madde ilk sürümde yapılır, sonradan şikâyetle değil. Kod kalıpları (çubuk rengi eklentisi, geri tuşu, share/saveFile köprüsü, klavye, öneri kartı, FCM, gömülü sayfa ağ katmanı) `references/ornek-kod.md`'de: proje dosyasına bakmadan oradan al.
+
+Görsel/düzen kararları (tablet düzeni, uygulama hissi, gözden kaçanlar) `tasarim` skill'inde: arayüze dokunmadan önce onu da yükle.
 
 ## 0. Karar ve ortam
 - Yöntem: **Capacitor** (aynı React/Vite kodu + yerel eklentiler). TWA/PWA iOS'ta bildirim ve arama için zayıf. Tam yerel uygulama ancak kullanıcı isterse.
 - Sunucu varsa `server.url` = canlı adres (aynı köken: çerez, CSP, WS değişmez; web güncellemesi mağazasız gelir). Yalnız statik uygulamada `webDir` paketlenir.
   - `server.url` kullanılıyorsa çevrimdışı açılış beyaz/hata sayfası verir. `server.errorPath` ile paket içi "Bağlantı yok, tekrar dene" sayfası ekle.
-- Android araçları (Windows örneği):
+  - Sayfa pakette gömülüyse (`webDir`, `server.url` yok) köken `https://localhost`: çerez yok, Bearer + CORS kökenleri gerekir (`references/ornek-kod.md` §7).
+- Android araçları bu bilgisayarda:
   - SDK: `%LOCALAPPDATA%\Android\Sdk`.
   - JDK 21: `C:\Program Files\Eclipse Adoptium\jdk-21.*` (`JAVA_HOME` ver; varsayılan 17 Capacitor 9'a yetmez).
   - `android/local.properties` içinde `sdk.dir`.
@@ -34,6 +37,8 @@ Hedef: kullanıcı telefonu açtığında **hiçbir** "web sayfası gibi" iz gö
 - Ana ekrana eklenmemiş Safari'de `Notification` global'i YOK; `ServiceWorkerRegistration.getNotifications` yok. Her erişim `typeof ... === 'function'/'undefined'` korumalı. Tek korumasız çağrı React ağacını çökertir → "dokununca sayfa gidiyor".
 - Modül düzeyinde `class X extends AudioWorkletNode` yapan kütüphaneler (gürültü engelleme vb.) statik içe aktarılırsa API'si olmayan tarayıcıda uygulama AÇILIŞTA çöker: yalnız kullanılacağı an `await import()` + API kontrolü.
 - Mobilde Enter = yeni satır, gönderme düğmeyle (testte düğmeye tıkla).
+- iPhone Safari: tarih seçici `showPicker()` ile gizli input'tan açılmayabilir; input'u düğmenin üstüne şeffaf koy. Video otomatik oynatma sessize düşer. Gizli sekmede IndexedDB yok: kalıcı depoya erişimi `try/catch` ile koru.
+- iPad/iPhone'da başka parmak ekrandayken `click` GELMEZ: çok parmaklı ekranlarda (enstrüman, oyun) düğmeler `touchstart`/`pointerdown` ile; touchcancel'da basılı durumu sıfırla. Ses (`AudioContext`) ilk dokunuşta açılır, kapalıysa "Ses kapalı" ipucu göster. Ayrıntı: `references/oyun-port-genel.md`.
 
 - iPhone Safari arka plana alınınca mikrofonu DURDURUR (track ended/muted), web'den engellenemez. Yap: arama sürerken `navigator.audioSession.type='play-and-record'` (iOS 16.4+), `visibilitychange` → görünür olunca ölü mikrofonu yeniden al + `replaceTrack`, duraklamış `audio/video` öğelerine `play()`. Kesintisiz arka plan araması = yerel iOS uygulaması (kullanıcıya açıkça söyle).
 
@@ -45,7 +50,7 @@ Hedef: kullanıcı telefonu açtığında **hiçbir** "web sayfası gibi" iz gö
       - Yöntem: `appendUserAgent: '<Ad>App'` ekle. `index.html` başındaki satır içi betik bu UA'yı görünce viewport meta'sını değiştirir ve `html[data-native]` koyar.
       - Satır içi betik CSP hash'liyse hash'i yenile.
     - (b) cover kalır, HER sabit/tam ekran öğe `env(safe-area-inset-*)` ile içeri alınır. Dialog ve top-layer kolay kaçar; tercih etme.
-  - Çubukların arkası tema renginde olmalı. Android'de küçük yerel eklenti yaz: `decorView.setBackgroundColor` + `WindowInsetsControllerCompat.setAppearanceLight*Bars`. `meta[name=theme-color]` ve tema değişimini izle (ChatLab `MainActivity.BarsPlugin` + `native.ts`). iOS'ta `StatusBar.setStyle` + arka plan rengi.
+  - Çubukların arkası tema renginde olmalı. Android'de küçük yerel eklenti yaz: `decorView.setBackgroundColor` + `WindowInsetsControllerCompat.setAppearanceLight*Bars`. `meta[name=theme-color]` ve tema değişimini izle (kod: `references/ornek-kod.md` §1). iOS'ta `StatusBar.setStyle` + arka plan rengi.
 - **Web izleri:**
   - Sağdaki kaydırma çubuğu: `webView.setVerticalScrollBarEnabled(false)` + CSS `html[data-native] ::-webkit-scrollbar{display:none}`.
   - Esneme / aşağı çekince sayfa iner: `setOverScrollMode(OVER_SCROLL_NEVER)` + `overscroll-behavior:none`. iOS'ta `ios.scrollEnabled` / `contentInset` ayarla.
@@ -89,6 +94,9 @@ Hedef: kullanıcı telefonu açtığında **hiçbir** "web sayfası gibi" iz gö
   - iPhone/iPad Safari → IPA varsa "iPhone uygulaması" (`<host>/ios` kurulum sayfası; yalnız kayıtlı cihaza kurulur, değilse iletişim) + her durumda Paylaş › **Ana Ekrana Ekle** yönergesi (web bildirimi yalnız ana ekrandan çalışır). Safari'de `beforeinstallprompt` yok.
   - Masaüstü Chrome/Edge → `beforeinstallprompt` yakala, "Uygulama olarak yükle" düğmesi (`prompt()`).
   - Gösterme: uygulama içinde (`data-native`/Capacitor), standalone (ana ekrandan açılmış), aramada, sohbet içinde (yazma alanını örter). Kapatılınca 14 gün sorma (localStorage). Birincil düğmeyi örtmesin (ekran görüntüsüyle bak). Bildirim kartıyla çakışırsa tek kart göster.
+  - Kod: `references/ornek-kod.md` §5 (algılama, intent, gizleme koşulları). iOS ana ekran kartı aynı mantık (`standalone` değilse göster).
+- Herkese açık APK = release imza; debug APK yayınlanmaz.
+- Web kodu uygulamanın içindeyse (`webDir` paketli, `server.url` yok) web değişikliği uygulamaya yeni APK + IPA ile gider; iOS'ta Mac'siz yol zsign (referans).
 - Web'de telefon tarayıcısına öneri kartı: Android → imzalı APK indir (sunucudan `content-type: application/vnd.android.package-archive`, `content-disposition: attachment`) + "Uygulamada aç". iOS → Paylaş › Ana Ekrana Ekle (iOS'ta web bildirimi yalnız ana ekrandan çalışır). Uygulama içinde, standalone'da, masaüstünde gösterme; kapatılınca günlerce sorma. Kart birincil düğmeyi (Başla/Katıl) ÖRTMESİN: ekran görüntüsüyle bak.
 - "Uygulamada aç" = `intent://host/yol#Intent;scheme=https;package=<appId>;S.browser_fallback_url=<apk>;end`. Giriş yapmış kişide hesap bağlama koduyla aç → uygulamada yeniden kayıt/giriş yok. Aynı alan içi link tıklaması App Link'i TETİKLEMEZ, intent gerekir.
 - App Links: manifest `autoVerify` intent-filter (yalnız gereken yollar: davet, bağlama) + `/.well-known/assetlinks.json` (release imza SHA-256). JS: `App.addListener('appUrlOpen')` + `App.getLaunchUrl()` → pushState + popstate.
@@ -104,7 +112,7 @@ Hedef: kullanıcı telefonu açtığında **hiçbir** "web sayfası gibi" iz gö
   - Jeton → sunucu.
   - Dokununca ilgili ekranı aç.
   - `Notification` global'i WebView'da YOK: her `Notification.*` erişimini native dalında koru.
-- Sunucu: FCM HTTP v1 (hizmet hesabı JWT; ek kütüphanesiz yazılabilir).
+- Sunucu: FCM HTTP v1 (hizmet hesabı JWT; bağımlılıksız kod: `references/ornek-kod.md` §6).
   - Ölü jeton (`UNREGISTERED`, "not a valid FCM registration token") → sil.
   - Hizmet hesabı anahtarı yalnız sunucuda (600), bilgisayarda kopyası kalmaz.
 - Uçtan uca: uygulamayı arka plana al → sunucudan gönder → `adb shell dumpsys notification` ile doğrula.
@@ -115,7 +123,8 @@ Hedef: kullanıcı telefonu açtığında **hiçbir** "web sayfası gibi" iz gö
   - iOS: PushKit + CallKit. iOS'ta VoIP push CallKit göstermezse uygulama kapatılır.
 
 ## 4. Yayın
-- **Android imza anahtarı** (keystore) bir kez üretilir. Yeri ve şifresi kullanıcıda saklanır; git'e ve yedeğe dikkat. Kaybolursa güncelleme yayınlanamaz; bunu kullanıcıya söyle.
+- **Android imza anahtarı** (keystore) bir kez üretilir. Yeri ve şifresi kullanıcıda saklanır; git'e ve yedeğe dikkat. Kaybolursa güncelleme yayınlanamaz; bunu kullanıcıya söyle. Anahtarı sunucuya/uzak servise kendin kopyalama (izin reddeder, gerek de yok): yedeği kullanıcıya aldır. Mevcut anahtarı üzerine yazma, yeniden üretme.
+- **Yayın otomasyonu:** sürüm artır → derle → yükle → canlıda doğrula tek betikte (`apk-yayinla.ps1`, `surum-yayinla.ps1` kalıbı) ve bunu sen çalıştır; kullanıcıya 5-6 adımlı elle iş ya da "şunları dene" test listesi verme. Yarım/denenmemiş sürümü yayınlama; gerçek cihaz gerektiren kalan tek adımı tek cümleyle iste.
 - Her sürümde `versionCode` artar. `targetSdk` güncel tutulur (Play şartı).
 - Dağıtım: Play Console (25 $ bir kez, kullanıcı hesabı; gizlilik politikası adresi + veri güvenliği formu) ya da doğrudan APK.
 - iOS App Store:
@@ -123,15 +132,17 @@ Hedef: kullanıcı telefonu açtığında **hiçbir** "web sayfası gibi" iz gö
   - Hesap silme uygulama içinden yapılabilmeli (5.1.1).
   - Giriş için test hesabı ver.
 
-## 4b. Capacitor sahadan dersler
+## 4b. Capacitor sahadan dersler (kod: `references/ornek-kod.md` §1, §3, §4)
 - Koyu uygulamada çubuk simgeleri telefon/iPad AÇIK temadayken siyah kalır: Android `EdgeToEdge.enable(this, SystemBarStyle.dark(TRANSPARENT), SystemBarStyle.dark(TRANSPARENT))`, iOS Info.plist `UIUserInterfaceStyle=Dark`.
-- `<a download>` iki platformda da sessizce çalışmaz. Tek `saveFile(file)`: iOS → `navigator.share({files})` (Dosyalar'a Kaydet); Android → Filesystem `Directory.Documents` + `MüzikLab/<ad>-<zaman>.uz` (eski kurulumun dosyasının üstüne yazılamaz, ada zaman ekle) + toast.
+- `<a download>` iki platformda da sessizce çalışmaz. Tek `saveFile(file)`: iOS → `navigator.share({files})` (Dosyalar'a Kaydet); Android → Filesystem `Directory.Documents` + `<Uygulama>/<ad>-<zaman>.<uzantı>` (eski kurulumun dosyasının üstüne yazılamaz, ada zaman ekle) + toast.
 - Android WebView'da `navigator.share` YOK: `@capacitor/share` ile `navigator.share/canShare` köprüsü kur (dosyaları `Directory.Cache`'e yaz, uri ver; iptalde AbortError fırlat) → eski kod değişmeden çalışır.
 - Klavye: iOS sayfayı küçültmez (visualViewport farkı → `--kb`), Android küçültür (innerHeight o yönün en büyüğünden 150 px+ düşer). İkisinde de `body.kb` → alt menü/mini çalar gizli.
 - Tablet: ≥1024 px'te alt çubuk yerine soldan dikey menü; `--tabbar:0` yapınca alttaki sabit öğeler kendiliğinden iner, sol kenarları `--rail` kadar kaydır.
 - Gerçek cihazda hızlı test: debug APK'da WebView incelenebilir → `adb shell pidof <paket>` → `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>` → Playwright `connectOverCDP` ile `Capacitor.Plugins.*` çağır, CSS/durum ölç; klavye için `adb shell input tap x y` (konum = rect × devicePixelRatio). Bitince `adb forward --remove`.
 - Gradle `SDK location not found`: `ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk` ver.
-- iOS Mac'siz güncelleme, imza, dağıtım: ortak sertifika + `zsign` ile imza, Ad Hoc kurulum sayfası, derleme Codemagic/GitHub Actions macOS (aşağıda 4c).
+- iOS imza ve dağıtım (Mac'siz): ortak dağıtım sertifikası, Ad Hoc kurulum, `zsign` ile yeniden imza, Codemagic/GitHub Actions macOS derleme.
+- Ana ekran (PWA) uygulaması / WebView güncellenmiyor, eski sürüm geliyor (SW no-store, `?v=`, visibilitychange): `references/pwa-guncelleme.md`.
+- Masaüstü oyununu web+mobil taşıma (dokunmatik joystick, sanal FS kalıcılık, başlatma kapısı): `references/oyun-port-genel.md`.
 
 ## 4c. iOS kabuğu (Capacitor)
 - `npx cap add ios` şablonundaki SPLASH BEYAZ (2732 px) → tema renginde + sembolle yeniden üret; config `backgroundColor` tema rengi.

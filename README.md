@@ -28,3 +28,6 @@ Arayüz tasarımı için kardeş skill: [tasarim-skill](https://github.com/kaanv
 
 ## Dosyalar
 - `SKILL.md` — kurallar ve kontrol listesi (Türkçe).
+- `references/ornek-kod.md` — hazır kod kalıpları: Android çubuk rengi eklentisi, geri tuşu, `navigator.share` köprüsü + dosya kaydetme, klavye, "uygulamayı yükle" kartı + intent bağlantısı, bağımlılıksız FCM HTTP v1.
+- `references/pwa-guncelleme.md` — ana ekrana eklenen web uygulaması eski sürümde kalmasın (Service Worker, `?v=`, arka plandan dönüşte sürüm kontrolü).
+- `references/oyun-port-genel.md` — masaüstü oyununu web + telefona taşırken: dokunmatik joystick, çok parmaklı dokunma, kalıcılık, başlatma.
