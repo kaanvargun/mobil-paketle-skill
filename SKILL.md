@@ -49,6 +49,7 @@ Görsel/düzen kararları (tablet düzeni, uygulama hissi, gözden kaçanlar) `t
   - Dokununca mavi vurgu: `-webkit-tap-highlight-color: transparent`.
   - Uzun basınca metin seçme / bağlam menüsü: arayüz öğelerinde `user-select:none; -webkit-touch-callout:none`. Mesaj metni seçilebilir kalır.
   - Çift dokunma / tutam yakınlaştırma: viewport `maximum-scale=1` yalnız uygulamada. Erişilebilirlik için yazı boyutu ayarı uygulama içinde olsun.
+  - Android WebView (2026-12, Android 16): uzun listede gradyan zeminli + gölgeli kartlar karo karo yarım çiziliyor (kenarsız/yarım kart, masaüstü Chromium'da görünmez). Kart zemini düz renk (`color-mix` ile ton), ışık `inset` gölgeyle. Şüphede release'e geçici `WebView.setWebContentsDebuggingEnabled(true)` koy, CDP ile CSS'i canlı değiştirip `screencap` al, sonra satırı sil.
   - `100vh` yerine `dvh`. Klavye açılınca yazma alanı görünür kalmalı: Android `adjustResize`, iOS `Keyboard` eklentisi `resize: 'native'`. Klavyeyle mutlaka dene.
   - Açılış ekranı (splash) tema renginde, beyaz flaş yok. WebView arka planı da tema rengi.
 - **İkonlar:**
