@@ -164,3 +164,12 @@ Görsel/düzen kararları (tablet düzeni, uygulama hissi, gözden kaçanlar) `t
 - [ ] 360 ve 320 genişlik + yazı boyutu 1.3: bölünen kelime, kesilen düğme yazısı, bitişen sekme etiketi yok.
 - [ ] Ses ve görüntülü arama (varsa) iki cihaz arasında; kulaklık / hoparlör.
 - Kullanıcıya teslim etmeden önce bu listeyi kendin geç. Şikâyet gelmeden bul.
+
+## Skill'i geliştir (her işte geçerli)
+Bu skill'le çalışırken aşağıdakilerden biri olursa işi bitirmeden önce:
+- **Yeni kritik bilgi:** uğraşarak bulunan bir çözüm, tuzak ya da yöntem (birkaç deneme gerektirdiyse, bir dahaki sefere zaman kazandıracaksa).
+- **Çelişki ya da eskime:** skill'deki bir kural gerçekte yanlış çıktı, araç/sürüm değişti, iki skill birbirini tutmuyor, kullanıcı tersini istedi.
+Yap:
+1. Kullanıcıya tek cümleyle bildir: ne bulundu, skill'in neresi değişecek.
+2. Bu SKILL.md'ye (uzunsa `references/` altına) kısa madde olarak yaz: doğru bölüme, tekrar etmeden; çelişkide eski maddeyi düzelt, yanına iki madde bırakma. Başka bir skill'in konusuysa onu güncelle.
+3. Projeye özel ayrıntı (dosya adı, tek seferlik durum) skill'e girmez; genel ders girer.
