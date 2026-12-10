@@ -1,6 +1,6 @@
 # Masaüstü oyunu / uygulaması -> web + mobil port: genel geçer dersler
 
-Kaynak: Metin2 web+mobil portu (Emscripten/WebGL). Metin2'ye özel sunucu kurulumu, derleme, `.gr2` animasyon/doku çözümleri BURADA YOK (proje klasöründe). Capacitor sarmalama için ana SKILL.md; PWA güncelleme için `pwa-guncelleme.md`.
+Kaynak: bir MMO oyununun web+mobil portu (Emscripten/WebGL). Oyuna özel sunucu kurulumu, derleme, `.gr2` animasyon/doku çözümleri BURADA YOK (proje klasöründe). Capacitor sarmalama için ana SKILL.md; PWA güncelleme için `pwa-guncelleme.md`.
 
 ## Mimari
 - **Tek istemci, katmanlı mobil:** ayrı mobil istemci yapma; mobil davranış bayrakla açılır (sayfa dokunmatikte sanal FS'e `touch.cfg` yazar, betikler `os.path.exists("touch.cfg")` ile bakar). PC'ye dokunulmaz, bakım tek yerde.
@@ -13,7 +13,7 @@ Kaynak: Metin2 web+mobil portu (Emscripten/WebGL). Metin2'ye özel sunucu kurulu
 - **Güvenli bölge:** paneller üst düğme bandı ile alttaki görev çubuğu arasına (burada 48/52 UI px).
 
 ## Dokunmatik kontroller
-- **Joystick:** sabit 8 yönlü amatör hissettirir. nipplejs "dynamic" gibi: sol altta parmağın değdiği yerde açılır, parmak taşarsa taban izler, ölü bölge ~%18, yön oku + titreşim. **Analog açıyı motora ver** (oyunun yön hesabını bul, tek noktadan açıyla besle; bir ok tuşu basılı tutulur ki her karede yön yenilensin). Açı birimi oyunun kendisininki (Metin2: yukarı 0, sola 90, aşağı 180, sağa 270).
+- **Joystick:** sabit 8 yönlü amatör hissettirir. nipplejs "dynamic" gibi: sol altta parmağın değdiği yerde açılır, parmak taşarsa taban izler, ölü bölge ~%18, yön oku + titreşim. **Analog açıyı motora ver** (oyunun yön hesabını bul, tek noktadan açıyla besle; bir ok tuşu basılı tutulur ki her karede yön yenilensin). Açı birimi oyunun kendisininki (örnek oyunda: yukarı 0, sola 90, aşağı 180, sağa 270).
 - Kamera/yakınlaştırma kodu dokunuş listesinden joystick parmağını çıkarmalı.
 - **Hover yok:** "dokun = seç" + ipucu + büyük işlem çubuğu (Kullan / Taşı / Böl / Sat / Vazgeç); ikinci dokunuş "kullan". Oyun "tıkla-imlece al-tıkla-bırak" mantığındaysa gerçek sürükleme gerekmez.
 - **Sürükle-bırak:** "hemen kaydır" (sayfa çevirir) ile "basılı tut + kaydır" (eşyayı alır; 260 ms + titreşim) ayrı hareket olmalı; yoksa her eşya sürüklemeyi yakalar, sayfa kaydırılamaz.

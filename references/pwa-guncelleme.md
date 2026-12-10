@@ -1,6 +1,5 @@
 # Ana ekran uygulaması (PWA) kendiliğinden güncellensin
 
-Amaç: "Ana ekrana ekle" ile kurulan web uygulaması her yeni derlemede silinip yeniden yüklenmesin; açınca ya da arka plandan dönünce yeni sürüm gelsin. Bir oyunun web istemcisinde denendi, her web uygulamasına uyar.
 Capacitor `server.url` kullanan uygulamada web güncellemesi zaten canlıdan gelir (SKILL.md 0); bu dosya tarayıcı/PWA için, ve `server.url` olsa bile WebView önbelleği eski sayfa tutuyorsa 1-3. adımlar yine işe yarar.
 
 ## Sorun 3 ayrı sebepten

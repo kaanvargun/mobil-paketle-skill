@@ -24,10 +24,11 @@ git clone https://github.com/kaanvargun/mobil-paketle-skill "$env:USERPROFILE\.c
 ## Kullanım
 Claude Code'da `/mobil-paketle` yaz ya da "APK yap", "Android'e çevir", "iPad uygulaması", "Capacitor" gibi bir istekte skill kendiliğinden yüklenir.
 
-Arayüz tasarımı için kardeş skill: [tasarim-skill](https://github.com/kaanvargun/tasarim-skill).
+Kardeş skill'ler: [tasarim-skill](https://github.com/kaanvargun/tasarim-skill) (arayüz), [cihaz-test-skill](https://github.com/kaanvargun/cihaz-test-skill) (telefonda/emülatörde test), [yerel-uygulama-skill](https://github.com/kaanvargun/yerel-uygulama-skill) (Kotlin/Compose, SwiftUI). Üçünü birlikte kur: `mobil-paketle` test ve yerel uygulama işlerini onlara gönderir.
 
 ## Dosyalar
 - `SKILL.md` — kurallar ve kontrol listesi (Türkçe).
 - `references/ornek-kod.md` — hazır kod kalıpları: Android çubuk rengi eklentisi, geri tuşu, `navigator.share` köprüsü + dosya kaydetme, klavye, "uygulamayı yükle" kartı + intent bağlantısı, bağımlılıksız FCM HTTP v1.
 - `references/pwa-guncelleme.md` — ana ekrana eklenen web uygulaması eski sürümde kalmasın (Service Worker, `?v=`, arka plandan dönüşte sürüm kontrolü).
+- `references/ios-imza-dagitim.md` — Mac'siz iOS: ortak dağıtım sertifikası, TestFlight, Ad Hoc kurulum, `zsign` ile yeniden imza, Codemagic/GitHub Actions.
 - `references/oyun-port-genel.md` — masaüstü oyununu web + telefona taşırken: dokunmatik joystick, çok parmaklı dokunma, kalıcılık, başlatma.

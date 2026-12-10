@@ -1,6 +1,6 @@
 ---
 name: mobil-paketle
-description: Bir web uygulamasını Android (telefon/tablet) ve iOS (iPhone/iPad) uygulamasına çevirirken ZORUNLU kontrol listesi (Capacitor). "APK yap", "Android'e çevir", "iOS/iPad uygulaması", "telefona uygulama", "Capacitor", "mağazaya koy" denince ya da mevcut bir Capacitor projesinde ekran/bildirim/izin sorunu çıkınca ÖNCE oku. Kullanıcının görmeden önce yakalanması gereken tipik sorunları (durum çubuğu çakışması, kaydırma çubuğu, geri tuşu, bildirim, indirme, klavye, iPad düzeni...) baştan çözer.
+description: Bir web uygulamasını Android (telefon/tablet) ve iOS (iPhone/iPad) uygulamasına çevirirken ZORUNLU kontrol listesi (Capacitor). "APK yap", "Android'e çevir", "iOS/iPad uygulaması", "telefona uygulama", "Capacitor", "mağazaya koy" denince ya da mevcut bir Capacitor projesinde ekran/bildirim/izin sorunu çıkınca ÖNCE oku. Kullanıcının görmeden önce yakalanması gereken tipik sorunları (durum çubuğu çakışması, kaydırma çubuğu, geri tuşu, bildirim, indirme, klavye, iPad düzeni...) baştan çözer. Kotlin/Compose ya da Swift yerel uygulama için yerel-uygulama, cihaz/emülatör testi için cihaz-test skill'ine bak.
 ---
 
 # Web → Android / iOS (Capacitor) kalıcı kurallar
@@ -18,22 +18,14 @@ Görsel/düzen kararları (tablet düzeni, uygulama hissi, gözden kaçanlar) `t
   - SDK: `%LOCALAPPDATA%\Android\Sdk`.
   - JDK 21: `C:\Program Files\Eclipse Adoptium\jdk-21.*` (`JAVA_HOME` ver; varsayılan 17 Capacitor 9'a yetmez).
   - `android/local.properties` içinde `sdk.dir`.
-- Test: önce USB'deki gerçek telefon (`adb devices`; güncel Android sürümü). Tablet için ayrıca emülatör ya da gerçek tablet.
-  - Her değişiklikten sonra kur → aç → `adb exec-out screencap -p` → görüntüye bak.
-  - Bitince `gradlew --stop`.
+- Test: gerçek telefon + emülatör; adb, ekran görüntüsü, kilit/ön plan kuralları, bitince `gradlew --stop` ve temizlik: `cihaz-test` skill'ini yükle.
 - iOS: Mac + Xcode gerekir. Mac yoksa Codemagic / GitHub Actions macOS ile derlenir. Apple Developer (99 $/yıl) kullanıcı hesabıyla açılır, Claude açmaz.
 
 ### Cihazda test teknikleri (kullanıcıyı yormadan)
-- Telefonda test/kurulumdan ÖNCE kullanıcı telefonu kullanıyor mu bak: `adb shell dumpsys activity activities | grep topResumedActivity` + `dumpsys window | grep isKeyguardShowing`. Başka uygulama öndeyse ekranı kapatma/uygulama açma yok; kurulum yalnız arka planda ve uygulama açmadan; aramadaysa hiç dokunma.
-- Birden çok cihaz/emülatör bağlıysa her `adb` komutuna `-s <seri>`. Telefonun ön planında başka uygulama varsa (kullanıcı ya da başka oturum) araya girme, sor.
-- Ekran kilitliyse PIN girme: web kısmını Playwright cihaz öykünmesiyle (`devices['Pixel 7']`, `devices['iPhone 13']`) dene, telefonu kullanıcı açınca dön.
-- WebView'a dokunmadan test: debug ya da release fark etmez, `adb forward tcp:9233 localabstract:webview_devtools_remote_<pid>` → `chromium.connectOverCDP('http://localhost:9233')` → `page.evaluate` ile link/indirme/paylaşma tetikle; ön plan uygulamasını `dumpsys activity activities | grep topResumedActivity` ile doğrula. Gerçek kişilere mesaj atarak test etme.
-- Bildirim testi: sunucuda küçük betikle kendi FCM jetonuna gönder → `dumpsys notification --noredact` (small icon kaynak adı `aapt2 dump resources` ile).
-- Çevrimdışı testi: `cmd connectivity airplane-mode enable/disable` (kullanıcı telefonu boş dediyse), sonra mutlaka kapat.
-- Test dosyalarını MediaStore'dan sil: `content delete --uri content://media/external/images/media --where "_display_name='x'"` (Git Bash'te `MSYS_NO_PATHCONV=1`).
+- Taşındı: `cihaz-test` skill'ini yükle (adb `-s`, kullanıcı telefonu kullanıyor mu, keyguard uyandırma, WebView CDP, bildirim/çevrimdışı testi, MediaStore temizliği).
 
 ### iPhone web (Safari) tuzakları: WebKit ile test ZORUNLU
-- Chromium testi iPhone'u temsil etmez. `npx playwright install webkit` + `webkit.launch()` + `devices['iPhone 13']` ile ana akışı (giriş, listeden sohbete gir, mesaj gönder, sekmeler) `pageerror` dinleyerek gez.
+- Chromium testi iPhone'u temsil etmez: WebKit (`devices['iPhone 13']`) ile test yöntemi `cihaz-test` skill'inde (§5). Kod kuralları aşağıda.
 - Ana ekrana eklenmemiş Safari'de `Notification` global'i YOK; `ServiceWorkerRegistration.getNotifications` yok. Her erişim `typeof ... === 'function'/'undefined'` korumalı. Tek korumasız çağrı React ağacını çökertir → "dokununca sayfa gidiyor".
 - Modül düzeyinde `class X extends AudioWorkletNode` yapan kütüphaneler (gürültü engelleme vb.) statik içe aktarılırsa API'si olmayan tarayıcıda uygulama AÇILIŞTA çöker: yalnız kullanılacağı an `await import()` + API kontrolü.
 - Mobilde Enter = yeni satır, gönderme düğmeyle (testte düğmeye tıkla).
@@ -70,7 +62,7 @@ Görsel/düzen kararları (tablet düzeni, uygulama hissi, gözden kaçanlar) `t
   - Her ekranda 360 / 768 / 1024 / 1366 genişlikte görüntü al.
   - iPhone/iPad ölçüleri (dp): iPhone SE 375×667, 15 393×852, Pro Max 430×932; iPad mini 744×1133, Air 820×1180 (+yatay), Pro 13" 1032×1376 (+yatay); Split View / Slide Over 320, 375, 507, 678. Android emülatörde `wm density 320` + `wm size <dp×2>` ile hepsini bir betikte gez (bitince `wm size reset`, `wm density reset`).
   - Kırılma noktaları tek yerde (Compact <600, Medium 600–840, Expanded ≥840) ve pencere yüksekliği şartı (≥480dp): yatay telefon tablet sayılmaz. Yön kilidi yalnız kısa kenar <600dp'de; Android 16 (targetSdk 36) sw≥600'de yön kilidini zaten yok sayar.
-  - Video oynatıcı: dikey ekranda (telefon, iPad) altyazı ekranın dibinde değil videonun hemen altında; büyük ekranda altyazı yazısı video yüksekliğiyle büyür (telefonda değişmez); tablette yan panel (sözlük/ayar) açıkken altyazı panelin solunda kalır.
+  - Video oynatıcı altyazı yerleşimi (Compose örneği): `yerel-uygulama` skill'i §2.
 
 ## 2. Davranış
 - **Android geri tuşu:** açık pencere → kapat. Yerel `<dialog>` sahte Esc keydown ile KAPANMAZ: en üstteki `dialog[open]` için `.close()` çağır, diğerlerine Esc gönder. Alt sayfa → geri. Ana ekranda **uygulamayı kapatma, arka plana al** (`App.minimizeApp()`).
@@ -138,9 +130,9 @@ Görsel/düzen kararları (tablet düzeni, uygulama hissi, gözden kaçanlar) `t
 - Android WebView'da `navigator.share` YOK: `@capacitor/share` ile `navigator.share/canShare` köprüsü kur (dosyaları `Directory.Cache`'e yaz, uri ver; iptalde AbortError fırlat) → eski kod değişmeden çalışır.
 - Klavye: iOS sayfayı küçültmez (visualViewport farkı → `--kb`), Android küçültür (innerHeight o yönün en büyüğünden 150 px+ düşer). İkisinde de `body.kb` → alt menü/mini çalar gizli.
 - Tablet: ≥1024 px'te alt çubuk yerine soldan dikey menü; `--tabbar:0` yapınca alttaki sabit öğeler kendiliğinden iner, sol kenarları `--rail` kadar kaydır.
-- Gerçek cihazda hızlı test: debug APK'da WebView incelenebilir → `adb shell pidof <paket>` → `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>` → Playwright `connectOverCDP` ile `Capacitor.Plugins.*` çağır, CSS/durum ölç; klavye için `adb shell input tap x y` (konum = rect × devicePixelRatio). Bitince `adb forward --remove`.
+- Gerçek cihazda hızlı test (WebView'a CDP ile bağlan, `Capacitor.Plugins.*` çağır, klavye için `input tap`): `cihaz-test` skill'i §4.
 - Gradle `SDK location not found`: `ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk` ver.
-- iOS imza ve dağıtım (Mac'siz): ortak dağıtım sertifikası, Ad Hoc kurulum, `zsign` ile yeniden imza, Codemagic/GitHub Actions macOS derleme.
+- iOS imza, TestFlight, Ad Hoc, ortak sertifika, zsign (Mac'siz güncelleme), Codemagic, GitHub Mac makinesi, native Swift: `references/ios-imza-dagitim.md` (iOS derleme/imza/dağıtım işinde ÖNCE oku).
 - Ana ekran (PWA) uygulaması / WebView güncellenmiyor, eski sürüm geliyor (SW no-store, `?v=`, visibilitychange): `references/pwa-guncelleme.md`.
 - Masaüstü oyununu web+mobil taşıma (dokunmatik joystick, sanal FS kalıcılık, başlatma kapısı): `references/oyun-port-genel.md`.
 
@@ -154,12 +146,7 @@ Görsel/düzen kararları (tablet düzeni, uygulama hissi, gözden kaçanlar) `t
 - Ad Hoc'ta arkadaşın UDID'si: kendi sunucunda `/udid` sayfası + "Profile Service" mobileconfig (DeviceAttributes UDID/PRODUCT/VERSION) → iOS CMS imzalı plist'i POST eder (gövdeden `<key>UDID</key><string>` regex) → 301 ile sonuç sayfası. Sunucu `ProtectSystem=strict` ise yalnız `data/` yazılabilir. Sonra ASC API `POST /v1/devices` + yeni derleme.
 
 ## 4d. Yerel Android uygulaması (Compose) → sonra iOS
-- Capacitor değil, Kotlin + Jetpack Compose ise: iPad/iPhone için Compose Multiplatform'a taşınacak varsay. Genişlik kararı yalnız `BoxWithConstraints` (veya `currentWindowAdaptiveInfo`) ile; `LocalConfiguration`, Activity, WindowManager düzen kodunda YOK. Android'e özel olanlar (yön kilidi, ExoPlayer, WebView, TTS, Toast, pano, dosya seçici) ayrı dosyada; projede "Android → iOS karşılığı" tablosu tut (AVPlayer, WKWebView, AVSpeechSynthesizer, UIPasteboard, PHPicker, `supportedInterfaceOrientations`).
-- iOS'ta geri tuşu yok: her alt ekranda görünür geri/kapat düğmesi olmalı (yalnız `BackHandler`'a güvenme). Toast iOS'ta yok: bildirim/geri al için ortak Compose çubuğu.
-- Telefonda tam tur (her sekme, alt ekranlar, oynatıcı yatay+dikey, her sheet, kaydet→liste→sil→geri al akışı, tarayıcı) + emülatörde iPhone/iPad matrisi; ikisi birlikte "bitti" sayılır.
-- Test verisi: `adb exec-out run-as <paket> cat files/state.json` ile telefondaki veriyi al, emülatöre `push /data/local/tmp` + `run-as <paket> cp` ile koy (debug APK). Büyük medyayı `adb pull/push` ile taşı. Bitince emülatörde `pm clear`, kopyaları sil; telefonda eklediğin test kaydını uygulamadan sil.
-- Emülatör tuzakları: `wm size` sonrası ekranda ikinci bir gezinme çizgisi görünebilir (emülatör izi, uygulama değil). Penceresiz (`-no-window`) emülatörde WebView siyah çıkabilir: telefonda doğrula. x86 emülatörde arm64 yerel kütüphaneler (ffmpeg, whisper) çalışmaz.
-- Git Bash heredoc'una ters tırnaklı (`kod`) metin yazacaksan `<<'EOF'` (tırnaklı) kullan; yoksa ters tırnaklar komut olarak çalışır ve metin eksik yazılır.
+- Taşındı: `yerel-uygulama` skill'ini yükle (Compose > Compose Multiplatform > iOS, Swift/SwiftUI + Codemagic, Android > iOS karşılık tablosu, Compose kalıpları). Test: `cihaz-test` skill'i.
 
 ## 5. Bitirme kontrolü (hepsi gerçek cihazda, ekran görüntüsüyle)
 - [ ] Başlık durum çubuğunun altında, alt menü hareket çubuğunun üstünde; açık ve koyu temada çubuk renkleri doğru.
