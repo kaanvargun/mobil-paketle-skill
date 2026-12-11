@@ -79,6 +79,7 @@ Görsel/düzen kararları (tablet düzeni, uygulama hissi, gözden kaçanlar) `t
 - **Derin bağlantı:** davet linkleri uygulamada açılsın.
   - Android App Links: sunucuda `/.well-known/assetlinks.json` (imza SHA-256 ile).
   - iOS Universal Links: `apple-app-site-association`.
+- **Sekme geçişi hızı (alt menülü React uygulama):** sekmeleri bellekte tut (`content-visibility:hidden`, `display:none` değil), ekranları `useMemo` + kararlı `setNav`, kaydırma hafızası, boşta önden hazırla, geçiş ≤0,26 sn. Gizli sekmede ses/mikrofon/film durdurulmalı (`useSekmeGizlenince`). Tarif ve ölçüm: `references/sekme-hizi.md`.
 - **Arka plan / ön plan:** `App` `appStateChange` → WS yeniden bağlan, okunmamışları tazele.
 
 ## 2b. Web'den uygulamaya geçiş (davetle gelen kişi)
